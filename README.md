@@ -47,3 +47,11 @@ $env:LIYAN_KEY_PASSWORD = "由密码管理器注入"
 ## 当前状态
 
 归档版本为 `2.2.0`，源码保留 142 个主代码文件、52 个测试代码文件、Room 迁移结构和 51 份测试基线资源。本轮完成结构审计与签名配置去硬编码；由于环境未安装 Android SDK/JDK，编译、单测和真机链路由具备工具链的环境复验。
+
+## 开源协议与参与
+
+- 原创源码、测试与项目文档采用 [MIT License](LICENSE)。
+- Android 依赖、生成资源和内置 Linux 二进制的许可边界见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
+- 涉及工具授权、路径、备份或密钥的改动请先阅读 [CONTRIBUTING.md](CONTRIBUTING.md)。
+- 安全问题按 [SECURITY.md](SECURITY.md) 私下报告，不要在公开 Issue 中粘贴真实凭证。
+- 版本记录见 [CHANGELOG.md](CHANGELOG.md)。

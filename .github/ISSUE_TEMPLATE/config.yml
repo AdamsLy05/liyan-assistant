@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Private security report
+    url: https://github.com/AdamsLy05/liyan-assistant/security/advisories/new
+    about: Report credential, authorization, prompt-injection or path-boundary issues privately.

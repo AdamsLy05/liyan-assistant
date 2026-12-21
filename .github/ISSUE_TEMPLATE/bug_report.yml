@@ -1,0 +1,44 @@
+name: Bug report
+description: Report an Android, tool or provider problem
+title: "[Bug] "
+labels:
+  - bug
+body:
+  - type: markdown
+    attributes:
+      value: "请先移除 API Key、Token、SSH 密码、私人文件和审计原数据。"
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Chat/provider
+        - Tool authorization
+        - Records or journal
+        - Backup/restore
+        - Linux runtime
+        - UI
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Reproduction
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: Expected and actual result
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      placeholder: "Version/commit, Android version and device"
+  - type: textarea
+    id: boundary
+    attributes:
+      label: Authorization or data impact
+      description: Was confirmation shown before a write, command or remote action?

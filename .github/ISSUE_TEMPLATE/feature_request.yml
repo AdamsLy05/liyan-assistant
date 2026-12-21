@@ -1,0 +1,23 @@
+name: Feature request
+description: Propose a bounded capability or workflow
+title: "[Feature] "
+labels:
+  - enhancement
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+    validations:
+      required: true
+  - type: textarea
+    id: confirmation
+    attributes:
+      label: Confirmation and risk model
+      description: What can the model see, read, write or execute?
+    validations:
+      required: true
+  - type: textarea
+    id: failure
+    attributes:
+      label: Failure, rollback and audit behavior
