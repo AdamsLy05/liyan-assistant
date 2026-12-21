@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  理砚助手 · AndroidManifest
+  ================================================================
+  【只在这里有一个关键取舍：targetSdk = 28】
+  Android 16 在 targetSdk ≥ 29 时禁止 App 从自己的可写目录 exec
+  任何自带的 ELF（实测 `error=13`）。内置 Ubuntu 要跑 proot 与 loader，
+  而它们就是随 APK 打包的 ELF —— 所以只能停在 28。
+  代价与对应处理：
+    - MANAGE_EXTERNAL_STORAGE 不可申请  → 改用 READ/WRITE_EXTERNAL_STORAGE + legacy 存储
+    - POST_NOTIFICATIONS 变成默认授予    → 代码里不再弹通知权限框
+    - READ_MEDIA_IMAGES 不存在           → 相册按 targetSdk 分支取旧权限
+  想回到 35，必须同时把 Linux 运行时拿掉，否则 shell 一定跑不起来。
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- 对话、抓网页、装 rootfs -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.VIBRATE" />
+
+    <!--
+      文件能力（targetSdk 28 的旧模型）。
+      WRITE 一旦授予，/sdcard 全盘可写 —— 这是"助手能干活"的前提，
+      同时也是这个 App 最需要用户自己盯住的一处：能写就能覆盖。
+      删除动作在工具层没有入口，只能由 shell 里的命令完成。
+
+      【5.0.0 隐私治理】09 §3.1/§3.2：这两项保留是**功能必需**（工作区在 /sdcard/Documents/理砚），
+      但写入范围在工具层已收窄为正向白名单（FileTools.guardPath），
+      并且 shell_exec（DANGER）不再参与"本会话免询问"。
+    -->
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" />
+
+    <!-- 每日提醒（13+ 在 targetSdk 28 下默认授予，不再弹框） -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+
+    <!--
+      背景音乐的后台播放（system/BgmPlayer.kt 的 BgmPlaybackService）。
+      targetSdk 28 起，调用 startForeground() 必须有这条权限，否则直接抛 SecurityException；
+      它属于 normal 级，安装即授予，不弹运行时权限框。
+      （若将来把 targetSdk 提到 34+，还要再加 FOREGROUND_SERVICE_MEDIA_PLAYBACK，
+        并按新规在 Service 上声明类型；targetSdk 28 不需要。）
+    -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+
+    <!--
+      allowBackup = false（09 §7.1）
+      以前是 true：聊天正文、每日记录、工具审计参数、provider baseUrl 全都会进系统云备份——
+      Keystore 里的密钥不备份，但密文和正文会一起离开设备，等于"备份了一份打不开却看得见的副本"。
+      本项目的备份承诺是"用户自己导出的 zip"，不是系统云备份，所以这里直接关掉。
+    -->
+    <application
+        android:name=".AfterImageApp"
+        android:allowBackup="false"
+        android:fullBackupContent="false"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:networkSecurityConfig="@xml/network_security_config"
+        android:requestLegacyExternalStorage="true"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.AfterImage">
+
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:windowSoftInputMode="adjustResize"
+            android:theme="@style/Theme.AfterImage">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="image/*" />
+                <data android:mimeType="application/pdf" />
+                <data android:mimeType="application/octet-stream" />
+            </intent-filter>
+        </activity>
+
+        <receiver
+            android:name=".system.ReminderReceiver"
+            android:enabled="true"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+            </intent-filter>
+        </receiver>
+
+        <!--
+          背景音乐：MediaPlayer 放在前台服务里，界面退到后台/锁屏后继续放。
+          旧版只在前台响，就是缺这一层"前台服务 + 通知"的契约。
+          exported=false：只有本 App 能起它（通知上的按钮走 PendingIntent，进程内直达）。
+          foregroundServiceType 是 API 29+ 的属性 —— compileSdk 35 认识它，运行期在 Android 9
+          上被忽略，所以 targetSdk 28 也能编译、也能跑；tools:targetApi 只是告诉 lint
+          "这是有意的向下兼容"，不是要抬 targetSdk。
+        -->
+        <service
+            android:name=".system.BgmPlaybackService"
+            android:enabled="true"
+            android:exported="false"
+            android:foregroundServiceType="mediaPlayback"
+            android:label="理砚 · 背景音乐"
+            tools:targetApi="29" />
+
+        <!-- AI/工具长任务：保活当前进程，通知提供停止；任务状态另存 chat-task.json。 -->
+        <service
+            android:name=".system.ChatTaskService"
+            android:enabled="true"
+            android:exported="false"
+            android:foregroundServiceType="dataSync"
+            android:label="理砚 · 任务"
+            tools:targetApi="29" />
+
+        <!-- 工作区里的产物要能分享出去；file:// 从 Android 7 起直接抛异常 -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.files"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
+        </provider>
+    </application>
+</manifest>

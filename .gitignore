@@ -1,0 +1,7 @@
+# 构建产物与本地配置（与旧工程同一套规则）
+.gradle/
+build/
+local.properties
+*.iml
+.idea/
+.verify_*.png

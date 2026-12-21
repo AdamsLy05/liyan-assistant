@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  自适应图标：原图缩到 72% 居中，四周用**同色**底（取自原图边缘平均色 #1A2F2A）。
+  【为什么必须缩】自适应图标的可视区只有中间约 66%，原图整幅铺进去时，
+  底部「理砚 / AFTERIMAGE」正好落在被裁掉的 17% 里 —— 桌面上就是"只有水面没有字"。
+  缩到 72% 后，文字落在可视区内、圆角遮罩也切不到。
+  图片本身未改：没有重绘、没有调色、没有加字。
+-->
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+    <background android:drawable="@drawable/ic_launcher_background" />
+    <foreground android:drawable="@mipmap/ic_launcher_foreground" />
+</adaptive-icon>

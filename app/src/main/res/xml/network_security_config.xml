@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  网络安全配置
+
+  规范依据 09 §5.1（传输安全）。
+
+  为什么 base-config 允许明文：
+  本应用要连**用户自己填的本地模型服务**（Ollama / LM Studio / vLLM 常见于
+  http://192.168.x.x:11434、http://10.0.2.2:1234），这些服务绝大多数没有证书。
+  Android 的 network-security-config 只能按域名白名单放行，**无法表达 IP 段**，
+  所以无法在 XML 层既放行局域网又拦住公网明文。
+
+  因此采取了分层策略：
+   - XML 层：放行（否则本地模型功能直接不可用）；
+   - 代码层：`provider/EndpointPolicy` 强制执行 ——
+       * https:// 一律允许；
+       * http:// 只允许 localhost / 127.x / ::1 / 10.x / 172.16-31.x / 192.168.x / *.local / 10.0.2.2；
+       * 其它公网 http 一律拒绝并给出明确文案。
+  这样"公网明文"在应用内不可达，同时不牺牲局域网场景。详见 文档/理砚助手/开发记录/规范整改报告-5.0.0.md。
+-->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+</network-security-config>
