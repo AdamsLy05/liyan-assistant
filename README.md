@@ -1,5 +1,7 @@
 # 理砚助手
 
+> 理砚集 · 作品 03 / [个人网站项目记录](https://adamsly05.github.io/blog/work/liyan-assistant/)
+
 理砚助手是一套独立的 Android AI 工作台：它把多模型对话、受控工具调用、文件工作区、记录、手记、本地备份和内置 Linux 运行环境放在同一个 App 中。
 
 > 这是独立包名 `com.myai.afterimage` 的工程，不是 `com.myai.daily` 记录工具「理砚」的下一版本。两套 App 可以同时安装。
